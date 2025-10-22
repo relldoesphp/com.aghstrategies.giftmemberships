@@ -28,7 +28,7 @@ function giftmemberships_civicrm_buildForm($formName, &$form) {
               'sequential' => 1,
               'options' => array('limit' => 0),
             ));
-        } catch (CiviCRM_API3_Exception $e) {
+        } catch (CRM_Core_Exception $e) {
             $error = $e->getMessage();
         }
         foreach ($result['values'] as $membershipType) {
@@ -60,7 +60,7 @@ function giftmemberships_civicrm_buildForm($formName, &$form) {
                         $form->getElement('membershipselect')->setValue($membershipType);
                     }
                 }
-            } catch (CiviCRM_API3_Exception $e) {
+            } catch (CRM_Core_Exception $e) {
                 $error = $e->getMessage();
             }
         }
