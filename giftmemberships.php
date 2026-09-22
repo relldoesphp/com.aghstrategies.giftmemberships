@@ -22,12 +22,12 @@ function giftmemberships_civicrm_buildForm($formName, &$form) {
         $form->addElement('hidden', 'gift-check', '0');
         $form->addElement('hidden', 'redeem-check', '0');
         // Add membership type dropdown using api.
-        $membershipSelect = array();
+        $membershipSelect = [];
         try {
-            $result = civicrm_api3('MembershipType', 'get', array(
+            $result = civicrm_api3('MembershipType', 'get', [
               'sequential' => 1,
-              'options' => array('limit' => 0),
-            ));
+              'options' => ['limit' => 0],
+            ]);
         } catch (CiviCRM_API3_Exception $e) {
             $error = $e->getMessage();
         }
@@ -37,18 +37,18 @@ function giftmemberships_civicrm_buildForm($formName, &$form) {
         $form->add('select', "membershipselect", ts('Select Membership Type'), $membershipSelect);
         // Add template for select field to form.
         $templatePath = realpath(dirname(__FILE__)."/templates");
-        CRM_Core_Region::instance('page-body')->add(array(
+        CRM_Core_Region::instance('page-body')->add([
                                                         'template' => "{$templatePath}/pricefieldOthersignup.tpl"
-                                                    ));
+                                                    ]);
         // If Editing existing price field check for memberhsip type.
         $pfid = $form->getVar('_fid');
         if (!empty($pfid)) {
             // First check for name.
             try {
-                $result = civicrm_api3('PriceField', 'getsingle', array(
+                $result = civicrm_api3('PriceField', 'getsingle', [
                                            'sequential' => 1,
                                            'id' => $pfid,
-                                       ));
+                                       ]);
                 if ($result['name'] == "_gift_membership") {
                     // Set value of html_type.
                     $form->getElement('html_type')->setValue('gift_membership');
@@ -94,10 +94,10 @@ function giftmemberships_civicrm_postProcess($formName, &$form) {
         $label = $form->_submitValues['label'];
         /* Get price fields belonging to price set */
         try {
-            $result = civicrm_api3('PriceField', 'get', array(
+            $result = civicrm_api3('PriceField', 'get', [
                                        'sequential' => 1,
                                        'price_set_id' => $priceSetId,
-                                   ));
+                                   ]);
             foreach ($result['values'] as $value) {
                 if ($value['label'] == $label) {
                     // Update Name in Pricefield table.
@@ -107,12 +107,12 @@ function giftmemberships_civicrm_postProcess($formName, &$form) {
                     } elseif ($form->_submitValues['redeem-check'] == 1) {
                         $name = '_redeem_membership';
                     }
-                    $update = civicrm_api3('PriceField', 'create', array(
+                    $update = civicrm_api3('PriceField', 'create', [
                                                'sequential' => 1,
                                                'price_set_id' => $priceSetId,
                                                'id' => $priceFieldId,
                                                'name' => $name,
-                                           ));
+                                           ]);
                     // Save membership_type in gift_membership_price_fields table.
                     if ($update['is_error'] != 1 && $form->_submitValues['gift-check'] == 1) {
                         $memType = $form->_submitValues['membershipselect'];
@@ -175,12 +175,12 @@ function giftmemberships_civicrm_postProcess($formName, &$form) {
                     $giver = $dao->giver_id;
                     $displayName = CRM_Contact_BAO_Contact::displayName($giver);
                     $source = "Gift Membership from ".$displayName;
-                    $result = civicrm_api3('Membership', 'create', array(
+                    $result = civicrm_api3('Membership', 'create', [
                                                'sequential' => 1,
                                                'membership_type_id' => $memType,
                                                'contact_id' => $contact_id,
                                                'source' => $source,
-                                           ));
+                                           ]);
                     if ($result['is_error'] != 1) {
                         $memId = $result['id'];
                         $sql = "UPDATE civicrm_gift_membership_codes SET membership_id='{$memId}' WHERE code='{$code}';";
@@ -199,7 +199,7 @@ function giftmemberships_civicrm_postProcess($formName, &$form) {
             while ($dao->fetch()) {
                 $code = $dao->code;
                 $memType = $dao->membership_type;
-                $result = civicrm_api3('MembershipType', 'getsingle', array('sequential' => 1,'id' => $memType));
+                $result = civicrm_api3('MembershipType', 'getsingle', ['sequential' => 1,'id' => $memType]);
                 $memName = $result['name']." Membership";
                 $codeTable .= "<tr><td>{$memName}</td><td>{$code}</td></tr>";
             }
@@ -213,7 +213,7 @@ function giftmemberships_civicrm_postProcess($formName, &$form) {
             // Prepare Params and Send Email.
             $email = CRM_Contact_BAO_Contact::getPrimaryEmail($giverId);
             $contactName = CRM_Contact_BAO_Contact::displayName($giverId);
-            $mailParams = array();
+            $mailParams = [];
             $mailParams['from'] = $orgEmail;
             $mailParams['toName'] = $contactName;
             $mailParams['subject'] = 'Gift Membership codes';
@@ -287,7 +287,7 @@ function giftmemberships_civicrm_alterContent(&$content, $context, $tplName, &$o
                 $status = "redeemed";
             }
             // Add row for each code with corresponding membership.
-            $result = civicrm_api3('MembershipType', 'getsingle', array('sequential' => 1,'id' => $memType));
+            $result = civicrm_api3('MembershipType', 'getsingle', ['sequential' => 1,'id' => $memType]);
             $memName = $result['name']." Membership";
             $codeTable .= "<tr><td>{$memName}</td><td>{$code}</td><td>{$status}</td></tr>";
         }
@@ -314,7 +314,7 @@ function giftmemberships_civicrm_alterContent(&$content, $context, $tplName, &$o
                     $membershipType = $dao->membership_type_id;
                 }
                 try {
-                    $result = civicrm_api3('MembershipType', 'getsingle', array('sequential' => 1,'id' => $membershipType));
+                    $result = civicrm_api3('MembershipType', 'getsingle', ['sequential' => 1,'id' => $membershipType]);
                     $name = $result['name'];
                     $codes = explode('::', $value);
                     $codeDisplay .= "<div class='crm-section form-item'><div class='label'>{$name} Membership Codes</div><div class='content'>";
@@ -346,10 +346,10 @@ function giftmemberships_civicrm_alterContent(&$content, $context, $tplName, &$o
                 $dao = CRM_Core_DAO::executeQuery($sql);
                 if ($dao->fetch()) {
                     $memtype = $dao->membership_type;
-                    $result = civicrm_api3('MembershipType', 'getsingle', array('sequential' => 1,'id' => $memtype));
+                    $result = civicrm_api3('MembershipType', 'getsingle', ['sequential' => 1,'id' => $memtype]);
                     $memName = $result['name']." Membership";
                     try {
-                        $result2 = civicrm_api3('PriceField', 'getsingle', array('sequential' => 1, 'id' => $pfid));
+                        $result2 = civicrm_api3('PriceField', 'getsingle', ['sequential' => 1, 'id' => $pfid]);
                         $label = $result2['label'];
                         $content .= '<script>
                         var oldhtml = cj("div.amount_display-group").html();
